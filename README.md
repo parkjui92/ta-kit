@@ -31,6 +31,30 @@
 
 공통 사례(AI 에이전트)의 기준 결과물과 실습 시작 폴더는 [`classroom/13주차_실습/`](classroom/13주차_실습/)에 있습니다(양식 · 기준 결과물 · 게이트 판정 기록 · 분석 코드 · GAO-25-107172 원문). 내려받은 원문(기사 · 보고서 본문)은 저작권 때문에 넣지 않았습니다.
 
+## 설치
+
+터미널에서 아래 두 줄을 차례로 실행합니다. Claude Code 안에서는 같은 명령을 `/plugin marketplace add …`, `/plugin install …`로 입력해도 됩니다.
+
+```bash
+claude plugin marketplace add parkjui92/ta-kit
+```
+
+```bash
+claude plugin install ta-kit@ta-kit
+```
+
+설치한 뒤 Claude Code를 새로 열면 스킬과 에이전트가 잡힙니다. 새 판으로 올릴 때는 아래 명령을 씁니다.
+
+```bash
+claude plugin marketplace update ta-kit
+```
+
+```bash
+claude plugin update ta-kit@ta-kit
+```
+
+`its source doesn't match its extraKnownMarketplaces entry` 오류가 나면 같은 이름 `ta-kit`이 다른 출처(내려받은 폴더 등)로 이미 등록된 것입니다. `claude plugin marketplace remove ta-kit`으로 지운 뒤 위 두 줄을 다시 실행합니다.
+
 ## 쓰는 법
 
 설치한 뒤 Claude Code에서 짧게 말하면 됩니다.
