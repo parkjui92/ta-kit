@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전자책 원고 작성기</title>
+<style id="book-css">
+/*BOOK-CSS-START*/
+:root{
+  --ink:#1b1f27; --sub:#565d6b; --line:#d5d9e0; --soft:#f3f5f8;
+  --accent:#16275c; --accent-soft:#e8ecf6;
+  --body-pt:9.6pt; --lead:1.68;
+}
+.book-page{
+  width:180mm; height:248mm; box-sizing:border-box; position:relative;
+  padding:13mm 16mm 15mm; background:#fff; color:var(--ink);
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:var(--body-pt); line-height:var(--lead);
+  display:flex; flex-direction:column; overflow:hidden;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.book-page *{box-sizing:border-box}
+.pg-head{display:flex; justify-content:space-between; gap:8mm; font-size:7.4pt; color:var(--sub);
+  border-bottom:.3mm solid var(--line); padding-bottom:1.6mm; margin-bottom:5mm; flex:none}
+.pg-head span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pg-foot{display:flex; justify-content:space-between; font-size:7.4pt; color:var(--sub);
+  border-top:.3mm solid var(--line); padding-top:1.6mm; margin-top:4mm; flex:none}
+.pg-no{font-weight:700; color:var(--ink)}
+.page-body{flex:1 1 auto; min-height:0; overflow:hidden}
+.pg-kicker{font-size:7.6pt; letter-spacing:.12em; color:var(--accent); font-weight:700}
+.pg-title{font-size:17pt; line-height:1.3; font-weight:800; margin:1mm 0 5mm; color:var(--ink)}
+.blk{margin:0 0 4.2mm}
+.blk h3{font-size:10.4pt; line-height:1.4; margin:0 0 1.2mm; font-weight:700; color:var(--accent)}
+.book-page p{margin:0 0 1.6mm}
+.book-page p:last-child{margin-bottom:0}
+.box{background:var(--soft); border-left:1mm solid var(--accent); padding:2.4mm 3.2mm; margin:0 0 4.2mm}
+.box b{display:block; font-size:8.2pt; color:var(--accent); margin-bottom:.6mm}
+.req{border:.3mm solid var(--line); margin:0 0 4.2mm}
+.req b{display:block; background:var(--accent); color:#fff; font-size:8.2pt; padding:1mm 3mm}
+.req pre{margin:0; padding:2.4mm 3mm; white-space:pre-wrap; font-family:inherit; font-size:8.6pt; line-height:1.6; background:#fbfbfc}
+.book-page ul,.book-page ol{margin:0; padding-left:5mm}
+.book-page li{margin:0 0 .8mm}
+.book-page table{width:100%; border-collapse:collapse; font-size:8.4pt; line-height:1.5}
+.book-page th{background:var(--accent-soft); color:var(--accent); text-align:left; font-weight:700}
+.book-page th,.book-page td{border:.25mm solid var(--line); padding:1.2mm 2mm; vertical-align:top}
+.kv{display:grid; grid-template-columns:1fr 1fr 1fr; gap:0; margin:0 0 4.2mm; border:.3mm solid var(--line)}
+.kv div{padding:2mm 3mm; border-right:.3mm solid var(--line)}
+.kv div:last-child{border-right:0}
+.kv dt{font-size:7.6pt; color:var(--sub)} .kv dd{margin:0; font-weight:600; font-size:9pt; line-height:1.45}
+.cmp{display:grid; grid-template-columns:1fr 1fr; gap:3mm; margin:0 0 4.2mm}
+.cmp div{border:.3mm solid var(--line); padding:2.2mm 3mm}
+.cmp div:last-child{border-color:var(--accent); background:var(--accent-soft)}
+.cmp b{display:block; font-size:8.2pt; color:var(--accent); margin-bottom:.4mm}
+.src{font-size:8pt; color:var(--sub); line-height:1.5}
+.src h3{font-size:8.6pt; color:var(--sub)}
+.fig{margin:0 0 3mm; text-align:center}
+.fig img{max-width:100%; max-height:52mm; border:.3mm solid var(--line)}
+.fig figcaption{font-size:7.8pt; color:var(--sub); margin-top:1mm}
+.ph{color:#a3a9b5; font-style:italic}
+/* 표지 */
+.book-page.cover{padding:0}
+.cv-top{background:var(--accent); color:#fff; padding:34mm 16mm 18mm; flex:none}
+.cv-kicker{font-size:8pt; letter-spacing:.14em; opacity:.85; font-weight:600}
+.cv-title{font-size:26pt; line-height:1.3; font-weight:800; margin:6mm 0 4mm}
+.cv-sub{font-size:11.5pt; line-height:1.5; opacity:.92}
+.cv-body{padding:14mm 16mm 0; flex:1 1 auto; min-height:0; overflow:hidden}
+.cv-split{display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-bottom:12mm}
+.cv-split div{border-top:.8mm solid var(--accent); padding-top:2mm}
+.cv-split div:last-child{border-top-color:var(--sub)}
+.cv-split b{display:block; font-size:9pt; color:var(--sub); font-weight:600; margin-bottom:1mm}
+.cv-split p{font-size:12.5pt; line-height:1.55; font-weight:700}
+.cv-foot{padding:0 16mm 14mm; flex:none; display:flex; justify-content:space-between; align-items:flex-end}
+.cv-author{font-size:13pt; font-weight:800} .cv-aff{font-size:8.6pt; color:var(--sub)}
+.cv-no{font-size:7.4pt; color:var(--sub)}
+.overflow-flag{outline:1.2mm solid #d23a3a; outline-offset:-1.2mm}
+.overflow-flag::after{content:"지면 넘침"; position:absolute; right:3mm; top:3mm; background:#d23a3a; color:#fff;
+  font-size:8pt; padding:.6mm 2.4mm; font-weight:700}
+@page{size:180mm 248mm; margin:0}
+@media print{
+  html,body{margin:0; padding:0; background:#fff}
+  .book-page{page-break-after:always; break-after:page}
+  .overflow-flag{outline:0} .overflow-flag::after{display:none}
+  .book-page, .book-page *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+/* 디자인 2판(2026-11-20): 남색 + 금색, 둥근 상자 */
+:root{--accent:#16275c; --accent2:#22398a; --accent-soft:#e9edf7; --gold:#c39a3b; --gold-soft:#f8f1df; --soft:#f3f5f9; --dark:#141c33}
+.cv-top{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%); padding:32mm 16mm 20mm; position:relative; overflow:hidden}
+.cv-top::before{content:""; position:absolute; right:-24mm; top:-24mm; width:82mm; height:82mm; border-radius:50%; background:rgba(255,255,255,.08)}
+.cv-top::after{content:""; position:absolute; right:22mm; bottom:-17mm; width:36mm; height:36mm; border-radius:50%; background:var(--gold)}
+.cv-kicker-row{display:flex; flex-wrap:wrap; gap:2mm; align-items:center; position:relative}
+.cv-kicker{display:inline-block; position:relative; background:rgba(255,255,255,.15); padding:1mm 3.2mm; border-radius:3mm; opacity:1; letter-spacing:.05em}
+.cv-badge{display:inline-block; font-size:8pt; font-weight:700; background:var(--gold); color:#141c33; padding:1mm 3mm; border-radius:3mm; letter-spacing:.02em}
+.cv-title,.cv-sub{position:relative}
+.cv-sub{max-width:118mm}
+.cv-split div{border-top:0; background:var(--accent-soft); border-radius:3mm; padding:4.5mm 5mm}
+.cv-split div:last-child{border-top:0; background:var(--gold-soft)}
+.cv-split b{color:var(--accent); font-weight:700}
+.cv-split div:last-child b{color:#8a6a1c}
+.kv{border:0; gap:3mm}
+.kv div{border:.3mm solid var(--line); border-radius:2.5mm}
+.kv div:last-child{border-right:.3mm solid var(--line)}
+.cv-author{display:flex; align-items:center; gap:2.5mm}
+.cv-author::before{content:""; width:1.4mm; height:6mm; background:var(--gold); border-radius:1mm}
+.cv-bio{font-size:8.3pt; color:var(--sub); margin-top:1.2mm; max-width:126mm; line-height:1.45}
+.pg-kicker{display:inline-block; background:var(--accent); color:#fff; padding:.7mm 3mm; border-radius:3mm; letter-spacing:.04em}
+.pg-title{margin-top:2.4mm; margin-bottom:4mm}
+.blk,.box,.req,.cmp{margin-bottom:3.5mm}
+.blk h3{margin-bottom:1.6mm}
+.page-body > :last-child{margin-bottom:0}
+.blk h3{color:var(--ink)}
+.blk h3::after{content:""; display:block; width:8mm; height:.8mm; background:var(--gold); margin-top:.7mm; border-radius:1mm}
+.blk.src h3::after{display:none}
+.box{border-left:0; border-radius:3mm; background:var(--accent-soft); padding:3.2mm 4.2mm}
+.req{border:0; border-radius:3mm; overflow:hidden; background:var(--dark)}
+.req b{background:transparent; color:var(--gold); padding:2.6mm 4.2mm 0}
+.req pre{background:transparent; color:#eef1f8; padding:1.4mm 4.2mm 3.2mm}
+.req .ph{color:#8f98b3}
+.cmp div{border-radius:3mm; background:var(--soft); border-color:transparent}
+.cmp div:last-child{background:var(--accent); color:#fff; border-color:var(--accent)}
+.cmp div:last-child b{color:var(--gold)}
+.book-page th{background:var(--accent); color:#fff; border-color:var(--accent)}
+.fig img{border-radius:2mm}
+.pg-head{border-bottom-color:var(--line)}
+.pg-no{color:var(--accent)}
+/* 디자인 3판(2026-11-28 확정, 시안 D 작은 책 패턴형) 공통: 정책한걸음 글꼴 체계. 제목·강조 Paperlogy, 본문 IBM Plex Sans KR, 숫자 IBM Plex Mono, 흰 바탕 */
+@font-face{font-family:"PL"; font-weight:400; src:local("Paperlogy 4 Regular"),local("Paperlogy-4Regular")}
+@font-face{font-family:"PL"; font-weight:500; src:local("Paperlogy 5 Medium"),local("Paperlogy-5Medium")}
+@font-face{font-family:"PL"; font-weight:600; src:local("Paperlogy 6 SemiBold"),local("Paperlogy-6SemiBold")}
+@font-face{font-family:"PL"; font-weight:700; src:local("Paperlogy 7 Bold"),local("Paperlogy-7Bold")}
+@font-face{font-family:"PL"; font-weight:800; src:local("Paperlogy 8 ExtraBold"),local("Paperlogy-8ExtraBold")}
+@font-face{font-family:"PX"; font-weight:400; src:local("IBM Plex Sans KR")}
+@font-face{font-family:"PX"; font-weight:700; src:local("IBM Plex Sans KR Bold")}
+@font-face{font-family:"PM"; font-weight:400; src:local("IBM Plex Mono")}
+@font-face{font-family:"PM"; font-weight:500; src:local("IBM Plex Mono Medm")}
+:root{--ink:#1b1b1b; --sub:#666; --line:#cfcfcf; --hair:#e6e6e6; --paper:#fff; --soft:#f3f3f3;
+  --head:"PL","Paperlogy","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"PX","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"PM","IBM Plex Mono",ui-monospace,monospace;
+  --body-pt:9.6pt; --lead:1.76}
+.book-page{background:#fff; color:var(--ink); font-family:var(--body); text-align:left; padding:16mm 18mm 14mm}
+.book-page b,.book-page strong{font-family:var(--head); font-weight:700}
+.pg-head{font-family:var(--body); font-size:6.8pt; color:var(--sub); border-bottom:0; margin-bottom:10mm}
+.pg-foot{font-family:var(--body); font-size:6.8pt; color:var(--sub); border-top:0}
+.pg-no{font-family:var(--mono); font-weight:500; font-size:8pt; color:var(--ink)}
+.pg-kicker{display:block; background:none; padding:0; border-radius:0; font-family:var(--mono); font-weight:500; font-size:7.6pt; letter-spacing:0}
+.pg-kicker::before{display:none}
+.pg-title{font-family:var(--head); font-weight:700; font-size:19pt; line-height:1.34; letter-spacing:-.02em; margin:2.6mm 0 8mm; text-wrap:balance}
+.blk,.box,.req,.cmp,.kv{margin-bottom:5.6mm}
+.blk h3{font-family:var(--head); font-weight:600; font-size:10pt; color:var(--ink); margin:0 0 1.8mm}
+.blk h3::after{display:none}
+.book-page p{margin:0 0 1.6mm}
+.box{background:none; border:0; border-radius:0; padding:0}
+.box b,.req b,.cmp b,.cmp div:last-child b,.cv-split b,.cv-split div:last-child b{font-family:var(--head); font-weight:600; font-size:7.8pt; letter-spacing:0}
+.req{border:0; border-radius:0; background:var(--soft); overflow:visible}
+.req b{background:none; color:var(--sub); padding:3mm 5mm 0}
+.req pre{background:none; color:var(--ink); font-family:var(--body); font-size:8.6pt; line-height:1.7; padding:1.4mm 5mm 3.4mm}
+.cmp{gap:6mm}
+.cmp div,.cmp div:last-child{background:none; color:var(--ink); border:0; border-radius:0; padding:0}
+.book-page table{font-family:var(--body); font-size:8pt; line-height:1.55}
+.book-page th{background:none; color:var(--ink); font-family:var(--head); font-weight:600; border:0; border-bottom:.4mm solid var(--ink); padding:1.4mm 2.4mm 1.4mm 0}
+.book-page td{border:0; border-bottom:.2mm solid var(--hair); padding:1.5mm 2.4mm 1.5mm 0}
+.book-page ul,.book-page ol{padding-left:4.4mm}
+.book-page li{margin-bottom:1mm}
+.fig img{border:0; border-radius:0}
+.book-page.cover{padding:0}
+.cv-top::before,.cv-top::after{display:none}
+.cv-kicker{background:none; padding:0; border-radius:0; opacity:1; font-family:var(--mono); font-weight:500; font-size:7.4pt; letter-spacing:0}
+.cv-badge{border-radius:0; font-family:var(--head); font-weight:600; font-size:7.6pt}
+.cv-title{font-family:var(--head); font-weight:800; letter-spacing:-.03em; text-wrap:balance}
+.cv-sub{font-family:var(--body); opacity:1}
+.cv-split div,.cv-split div:last-child{background:none; border-radius:0}
+.cv-split p{font-family:var(--head); font-weight:600; font-size:11.5pt; line-height:1.5}
+.kv{gap:0; border:0}
+.kv div,.kv div:last-child{border:0; border-radius:0; padding:0 4mm 0 0}
+.kv dt{font-family:var(--body); font-size:7pt; color:var(--sub)}
+.kv dd{font-family:var(--body); font-size:8.2pt; font-weight:400}
+.cv-author{font-family:var(--head); font-weight:700; font-size:12.5pt}
+.cv-author::before{display:none}
+.cv-no{font-family:var(--mono)}
+/* 3판 D 작은 책 패턴형(유유출판사 참고): 흰 바탕, 작은 제목, 색 도형을 격자로 늘어놓은 표지 그림 */
+:root{--acc:#e2513a; --acc2:#2d5fa8; --acc3:#f2b632}
+.bk-cover{background:#fff; justify-content:space-between;
+  background-image:radial-gradient(circle at 50% 50%,var(--acc) 0 4.6mm,transparent 4.7mm),radial-gradient(circle at 50% 50%,var(--acc2) 0 4.6mm,transparent 4.7mm),linear-gradient(var(--acc3),var(--acc3));
+  background-size:24mm 24mm,24mm 24mm,10mm 10mm; background-position:18mm 120mm,30mm 132mm,62mm 162mm; background-repeat:repeat-x,repeat-x,no-repeat}
+.bk-cover .in{padding:22mm 18mm 0}
+.bk-cover .k{color:var(--sub)}
+.bk-cover h1{font-size:22pt; line-height:1.38; margin:8mm 0 4mm; max-width:120mm}
+.bk-cover .s{font-size:9.6pt; color:var(--sub); max-width:110mm}
+.bk-cover .ft{padding:0 18mm 16mm; font-size:8.4pt; color:var(--sub)}
+.bk-part{justify-content:center; padding:0 22mm}
+.bk-part .n{color:var(--acc); font-size:8pt}
+.bk-part h2{font-size:22pt; margin:3mm 0 3mm}
+.bk-part p{font-size:9.6pt; color:var(--sub)}
+.bk-part h2::before{content:""; display:block; width:9mm; height:9mm; border-radius:50%; background:var(--acc2); margin-bottom:6mm}
+.pg-kicker{color:var(--acc)}
+.pg-title{font-size:18pt}
+.blk h3::before{content:""; display:inline-block; width:2mm; height:2mm; border-radius:50%; background:var(--acc3); margin-right:2mm; vertical-align:.4mm}
+.box{background:#faf6ee; padding:3mm 4mm}
+.box b{color:var(--acc)}
+.cmp div{background:#f4f4f4; padding:2.6mm 3mm}
+.cmp div:last-child{background:#eef3fb; padding:2.6mm 3mm}
+.cmp b{color:var(--sub)} .cmp div:last-child b{color:var(--acc2)}
+.toc-part{color:var(--acc); font-size:8.6pt; margin:7mm 0 1mm}
+.toc-tag{color:var(--acc2)}
+.cv-top{background:#fff; color:var(--ink); padding:22mm 18mm 0}
+.cv-kicker{color:var(--sub)}
+.cv-badge{background:none; border:.3mm solid var(--acc); color:var(--acc); padding:.4mm 2mm}
+.cv-title{font-size:22pt; line-height:1.36; margin:10mm 0 4mm; max-width:126mm}
+.cv-sub{font-size:9.4pt; color:var(--sub)}
+.cv-body{padding:12mm 18mm 0}
+.cv-split{gap:5mm; margin-bottom:9mm}
+.cv-split div{background:#faf6ee; padding:3.4mm 4mm}
+.cv-split div:last-child{background:#eef3fb; padding:3.4mm 4mm}
+.cv-split b{color:var(--acc)} .cv-split div:last-child b{color:var(--acc2)}
+.cv-foot{padding:0 18mm 14mm}
+/*BOOK-CSS-END*/
+</style>
+<style id="app-css">
+body{margin:0; background:#eef0f4; font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; color:#1b1f27; font-size:15px; line-height:1.6}
+#app header{position:sticky; top:0; z-index:5; background:#16275c; color:#fff; padding:10px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+#app header h1{font-size:17px; margin:0 14px 0 0}
+#app header .state{margin-left:auto; font-size:13px; opacity:.85}
+button{font:inherit; border:1px solid #b9c0cf; background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer}
+button.pri{background:#16275c; color:#fff; border-color:#16275c}
+header button{background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.4)}
+nav.tabs{display:flex; gap:4px; padding:10px 20px 0; background:#fff; border-bottom:1px solid #d5d9e0}
+nav.tabs button{border-radius:6px 6px 0 0; border-bottom:0; background:#f3f5f8}
+nav.tabs button.on{background:#16275c; color:#fff; border-color:#16275c}
+main{display:grid; grid-template-columns:minmax(380px,1fr) 480px; gap:20px; padding:20px; align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.panel{background:#fff; border:1px solid #d5d9e0; border-radius:8px; padding:18px 22px}
+.panel h2{font-size:18px; margin:0 0 8px} .panel h3{font-size:15px; margin:18px 0 6px; color:#16275c}
+.sec{display:none} .sec.on{display:block}
+.note{background:#f3f5f8; border-left:4px solid #16275c; padding:8px 12px; margin:10px 0; font-size:14px}
+.warnbox{background:#fff4e5; border-left:4px solid #c77700; padding:8px 12px; margin:10px 0; font-size:14px}
+label.f{display:block; margin:12px 0 0; font-weight:600; font-size:14px}
+label.f small{font-weight:400; color:#565d6b; display:block}
+label.f .tag{font-weight:600; font-size:12px; color:#fff; background:#b0453f; border-radius:3px; padding:0 5px; margin-left:6px}
+label.f .opt{font-weight:400; font-size:12px; color:#565d6b; margin-left:6px}
+input[type=text],textarea,select{width:100%; box-sizing:border-box; font:inherit; font-size:14px; border:1px solid #b9c0cf; border-radius:6px; padding:6px 8px; margin-top:4px}
+textarea{resize:vertical}
+.cnt{font-size:12px; color:#565d6b; text-align:right} .cnt.over{color:#d23a3a; font-weight:700}
+.kindsel{display:flex; gap:10px; margin:10px 0}
+.kindsel label{flex:1; border:1px solid #b9c0cf; border-radius:8px; padding:10px 12px; cursor:pointer}
+.kindsel input{margin-right:6px}
+#promptBox{width:100%; height:240px; font-size:12.5px; font-family:ui-monospace,Menlo,Consolas,monospace}
+.issues li.error{color:#b3261e} .issues li.warning{color:#8a5a00}
+.issues li{margin:3px 0}
+.sum{display:flex; gap:10px; margin:10px 0}
+.sum div{flex:1; background:#f3f5f8; border-radius:8px; padding:8px; text-align:center}
+.sum b{display:block; font-size:22px}
+.chk label{display:block; margin:4px 0; font-size:14px}
+#preview{position:sticky; top:64px; max-height:calc(100vh - 80px); overflow:auto}
+#pages{zoom:.66} #pages .book-page{margin:0 0 14px; box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.btnrow{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0}
+#toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1b1f27; color:#fff; padding:8px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none}
+#toast.on{opacity:.95}
+@media print{ #app header, nav.tabs, #editor, #toast{display:none!important} main{display:block; padding:0} #preview{position:static; max-height:none; overflow:visible} #pages{zoom:1} #pages .book-page{margin:0; box-shadow:none} body{background:#fff} }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>전자책 원고 작성기</h1>
+  <button id="btnCopyTop">에이전트 요청문 복사</button>
+  <button id="btnImportTop">JSON 불러오기</button>
+  <button id="btnValidateTop">검수하기</button>
+  <button id="btnExportTop">완성본 내보내기</button>
+  <span class="state" id="saveState"></span>
+</header>
+<nav class="tabs">
+  <button data-sec="start" class="on">1. 시작</button>
+  <button data-sec="agent">2. 에이전트 작성</button>
+  <button data-sec="draft">3. 원고</button>
+  <button data-sec="image">4. 이미지(선택)</button>
+  <button data-sec="review">5. 검수 · 제출</button>
+</nav>
+<main>
+<div id="editor" class="panel">
+
+<section class="sec on" id="sec-start">
+  <h2>먼저 원고 종류를 고릅니다</h2>
+  <div class="kindsel" id="kindsel"></div>
+  <div class="note">이 파일 하나로 원고 입력, 쪽 미리보기, 검수, 제출 파일 만들기까지 합니다. 설치할 것이 없고, 입력한 내용은 이 기기의 브라우저에만 저장됩니다.</div>
+  <h3>진행 순서</h3>
+  <ol>
+    <li>수업에서 쓴 Markdown 초안을 준비합니다.</li>
+    <li><b>2. 에이전트 작성</b>에서 요청문을 복사해 Claude Code(또는 Claude · ChatGPT)에 초안과 함께 넣습니다. 에이전트는 원고 JSON만 만듭니다.</li>
+    <li>에이전트가 만든 JSON을 이 작성기에 불러옵니다.</li>
+    <li><b>3. 원고</b>에서 수치 · 성과 · 이름 · 보안정보를 직접 확인하고 고칩니다.</li>
+    <li><b>5. 검수 · 제출</b>에서 오류를 없앤 뒤 완성본 HTML 한 파일을 내보내 LMS에 냅니다.</li>
+  </ol>
+  <div class="warnbox"><b>하지 않을 것:</b> 에이전트에게 "멋진 책 HTML을 만들어 달라"고 요청하지 않습니다. 쪽 구성과 칸 이름이 바뀌면 여러 사람의 원고를 한 권으로 묶을 수 없습니다.</div>
+  <div class="btnrow"><button class="pri" data-go="agent">다음: 에이전트 작성</button><button id="btnSample">칸 채우기 예시 보기</button></div>
+</section>
+
+<section class="sec" id="sec-agent">
+  <h2>에이전트와 함께 원고 만들기</h2>
+  <p>아래 요청문을 복사해 에이전트에 붙이고, 맨 아래 표시한 자리에 본인의 초안을 붙여 넣습니다. Claude Code에서는 초안 파일 경로를 알려 주어도 됩니다.</p>
+  <textarea id="promptBox" readonly></textarea>
+  <div class="btnrow">
+    <button class="pri" id="btnCopy">요청문 복사</button>
+    <button id="btnPromptSave">요청문 TXT로 저장</button>
+  </div>
+  <h3>에이전트 결과 가져오기</h3>
+  <p>에이전트가 만든 JSON 파일을 고르거나, 내용을 아래 칸에 붙여 넣고 [붙여 넣은 JSON 적용]을 누릅니다. 지금 입력된 원고는 새 JSON으로 바뀝니다.</p>
+  <div class="btnrow">
+    <button id="btnImport">JSON 파일 불러오기</button>
+    <button id="btnExportJson">현재 원고를 JSON으로 저장</button>
+  </div>
+  <textarea id="pasteBox" rows="5" placeholder="{ ... } 에이전트가 출력한 JSON을 여기에 붙여 넣기"></textarea>
+  <div class="btnrow"><button id="btnPaste">붙여 넣은 JSON 적용</button><button class="pri" data-go="draft">다음: 원고 확인</button></div>
+  <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+</section>
+
+<section class="sec" id="sec-draft">
+  <h2>원고 확인과 수정</h2>
+  <div class="note"><span style="color:#b0453f;font-weight:700">본인 작성</span> 표시가 붙은 칸은 본인의 말로 직접 씁니다. 에이전트는 이 칸의 맞춤법만 고칩니다. 확인하지 못한 수치에는 <code>[확인 필요]</code>를 남겨 두고, 확인한 뒤 지웁니다.</div>
+  <div id="fields"></div>
+  <div class="btnrow"><button class="pri" data-go="review">다음: 검수 · 제출</button></div>
+</section>
+
+<section class="sec" id="sec-image">
+  <h2>이미지 넣기(선택)</h2>
+  <p>이미지 없이 제출해도 됩니다. 넣는다면 결과 쪽에 대표 화면 한 장이 들어갑니다. 개인정보, 내부 URL, API 키가 보이지 않는 화면인지 확인합니다.</p>
+  <div class="btnrow"><button id="btnImg">이미지 고르기</button><button id="btnImgDel">이미지 지우기</button></div>
+  <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp" hidden>
+  <label class="f">그림 설명<small>무엇을 보여 주는 화면인지 한 줄로 (60자)</small>
+    <input type="text" id="imgCaption" maxlength="60"></label>
+  <label class="f"><input type="checkbox" id="imgRights"> 이 이미지는 내가 만들었거나 사용할 권리가 있으며, 공개해도 되는 화면입니다.</label>
+  <div class="btnrow"><button class="pri" data-go="review">다음: 검수 · 제출</button></div>
+</section>
+
+<section class="sec" id="sec-review">
+  <h2>검수하고 제출하기</h2>
+  <h3>공개 전 점검</h3>
+  <div class="chk" id="checklist"></div>
+  <h3>책 수록 동의</h3>
+  <p style="font-size:14px;margin:4px 0">원고 제출(평가)과 책 수록은 따로입니다. 동의하지 않아도 평가에 불이익이 없습니다.</p>
+  <select id="consent">
+    <option value="">고르지 않음</option>
+    <option value="yes">수록에 동의함(이름 표기)</option>
+    <option value="anon">수록에 동의함(이름을 밝히지 않음)</option>
+    <option value="no">수록하지 않음(평가용으로만 제출)</option>
+  </select>
+  <h3>검수</h3>
+  <div class="sum"><div><b id="nErr">0</b>오류</div><div><b id="nWarn">0</b>경고</div><div><b id="nPages">0</b>쪽</div></div>
+  <ul class="issues" id="issues"></ul>
+  <div class="btnrow">
+    <button class="pri" id="btnValidate">전체 검수 실행</button>
+    <button id="btnPrint">인쇄 미리보기(PDF 저장)</button>
+    <button id="btnExport">완성본 HTML 내보내기</button>
+    <button id="btnExportJson2">원고 JSON 저장</button>
+    <button id="btnReset">초안 지우고 처음부터</button>
+  </div>
+  <p style="font-size:13px;color:#565d6b">오류는 모두 없애야 완성본을 내보낼 수 있습니다. 경고는 사실을 확인한 뒤 판단합니다. 내보낸 파일을 다시 열어 내용이 제대로 보이는지 확인한 뒤 제출합니다.</p>
+</section>
+</div>
+
+<div id="preview"><div id="pages"></div></div>
+</main>
+<div id="toast"></div>
+</div>
+
+<script id="book-core">
+/*BOOK-CORE-START*/
+const EBOOK = (function(){
+const SPEC = /*SPEC-START*/{
+ "schema":"hy-ebook-1",
+ "book":{"title":"AI 에이전트, 일과 연구를 어떻게 바꾸는가","subtitle":"정책 · 연구 · 실무 현장의 위임 실험과 영향평가"},
+ "sections":[
+  {"id":"explore","code":"01","title":"탐색과 동향 파악의 변화","sub":"방대한 문헌 · 정책 · 시장 동향 탐색과 출처 검증"},
+  {"id":"organize","code":"02","title":"기록과 지식 정리의 변화","sub":"회의록 · 문서 · 연구자료 구조화와 맥락 보존"},
+  {"id":"analyze","code":"03","title":"자료 분류와 데이터 분석의 변화","sub":"비정형 텍스트 코딩 · 정량 분석과 수치 검증"},
+  {"id":"draft","code":"04","title":"초안 작성과 보고 실무의 변화","sub":"초안 · 매체 변환과 매끄러운 빈말 경계"},
+  {"id":"operate","code":"05","title":"반복 운영과 상시 위임의 변화","sub":"정례 실무 루프와 권한 · 오작동 통제"}
+ ],
+ "domains":["정책연구","공공 · 행정","기업 · 산업 실무","과학기술 · R&D","학술 · 학위 연구","교육 · 기타 현장"],
+ "checklist":[
+  "소속 기관의 내부 자료가 들어 있지 않음",
+  "개인정보가 들어 있지 않음",
+  "내부 URL · API 키가 보이는 글이나 이미지가 없음",
+  "수치와 성과를 본인이 직접 확인함",
+  "AI 사용 고지 표를 사실대로 채움"
+ ],
+ "kinds":{
+  "personal":{
+   "label":"개인 편","desc":"내 연구 · 실무 한 건에서 확인한 변화와 영향. 각자 한 편, 4쪽","imagePage":"p3",
+   "pages":[
+    {"id":"p1","cover":true,"kicker":"1부 · 개인의 현장 기록","fields":[
+     {"key":"section","label":"변화 영역(1부 소분류)","type":"select","max":30,"required":true,"help":"내 사례에서 가장 중심이 되는 연구 · 실무 변화 장면","options":[
+      {"value":"explore","label":"01 · 탐색과 동향 파악의 변화 (문헌 · 정책 · 시장 동향)"},
+      {"value":"organize","label":"02 · 기록과 지식 정리의 변화 (회의록 · 문서 · 위키 구조화)"},
+      {"value":"analyze","label":"03 · 자료 분류와 데이터 분석의 변화 (텍스트 코딩 · 정량 분석)"},
+      {"value":"draft","label":"04 · 초안 작성과 보고 실무의 변화 (보고서 · 기획안 · 매체 변환)"},
+      {"value":"operate","label":"05 · 반복 운영과 상시 위임의 변화 (정례 루프 · 알림 · 자동화)"}
+     ]},
+     {"key":"domain","label":"현장 분야","type":"select","max":24,"required":true,"help":"사례가 속한 연구 · 현업 분야 (표지와 차례에 배지로 표시)","options":[
+      {"value":"정책연구","label":"정책연구"},
+      {"value":"공공 · 행정","label":"공공 · 행정"},
+      {"value":"기업 · 산업 실무","label":"기업 · 산업 실무"},
+      {"value":"과학기술 · R&D","label":"과학기술 · R&D"},
+      {"value":"학술 · 학위 연구","label":"학술 · 학위 연구"},
+      {"value":"교육 · 기타 현장","label":"교육 · 기타 현장"}
+     ]},
+     {"key":"title","label":"제목","type":"text","max":34,"required":true,"help":"보고서 명사형 대신, 어떤 일이 어떻게 바뀌었는지 장면이 보이는 제목"},
+     {"key":"subtitle","label":"부제","type":"text","max":50,"help":"제목을 보충하는 한 줄"},
+     {"key":"author","label":"저자","type":"text","max":20,"required":true,"help":"성명"},
+     {"key":"affiliation","label":"소속","type":"text","max":36,"help":"밝히지 않으려면 비워 둠"},
+     {"key":"bio","label":"저자 한 줄 소개","type":"text","max":65,"help":"어떤 현장에서 무슨 고민을 하며 일하는지 한 줄 소개 (익명 선택 시 숨김)"},
+     {"key":"delegated","label":"에이전트에 맡긴 것","type":"text","max":48,"required":true,"help":"위임한 단계와 범위를 한 줄로"},
+     {"key":"kept","label":"사람이 직접 한 것","type":"text","max":48,"required":true,"help":"기준 설정 · 검증 · 최종 판단 등 사람이 남긴 역할 한 줄"},
+     {"key":"task","label":"업무","type":"text","max":28,"required":true,"help":"예: 국외 정책 동향 주간 정리"},
+     {"key":"tools","label":"사용한 도구","type":"text","max":28,"required":true,"help":"예: Claude Code, 스킬 한 개"},
+     {"key":"period","label":"적용 기간","type":"text","max":24,"help":"예: 2026년 10월~11월"}
+    ]},
+    {"id":"p2","kicker":"01 · 문제와 접근","title":"어떤 일을 어떻게 맡겼나","fields":[
+     {"key":"problem","label":"어떤 일에서 시작했나","type":"area","rows":7,"max":360,"required":true,"self":true,"block":"para","help":"현장의 구체적인 병목. 어디에서 시간이 걸리고 무엇이 막혔는가"},
+     {"key":"baseline","label":"이전 방식의 기준선","type":"area","rows":2,"max":100,"required":true,"block":"box","help":"직접 수행하던 때에는 얼마나 걸렸고 무엇이 문제였는가. 숫자가 있으면 숫자로"},
+     {"key":"approach","label":"에이전트에 어떻게 맡겼나","type":"area","rows":6,"max":280,"required":true,"block":"para","help":"일을 어떻게 쪼개 위임했고, 사람이 확인하는 지점은 어디에 두었는가"},
+     {"key":"prompt","label":"실제 요청문","type":"area","rows":6,"max":260,"required":true,"block":"code","help":"실제로 쓴 요청문 한 건을 그대로. 내부 정보는 지우고 싣기"}
+    ]},
+    {"id":"p3","kicker":"02 · 결과와 한계","title":"무엇이 달라졌고 어디서 틀렸나","fields":[
+     {"key":"results","label":"확인된 결과","type":"area","rows":6,"max":320,"required":true,"block":"para","help":"실제로 실행해 확인한 변화만. 검증 부담 때문에 일부만 맡기거나 거둬들인 결과도 그대로 적음"},
+     {"key":"before","label":"이전 (직접 수행)","type":"area","rows":2,"max":80,"required":true,"block":"cmp","help":"이전 방식과 소요 시간 · 범위 한 줄"},
+     {"key":"after","label":"맡긴 뒤 (위임 · 검증)","type":"area","rows":2,"max":80,"required":true,"block":"cmp","help":"맡긴 뒤 달라진 역할과 소요 시간 · 범위 한 줄"},
+     {"key":"failure","label":"실패한 것과 잡아낸 방법","type":"area","rows":5,"max":260,"required":true,"block":"para","help":"에이전트가 실제로 틀린 구체적 오답(환각 · 날짜 · 수치 · 맥락 오독)과 알아챈 경위"},
+     {"key":"verified","label":"직접 검증한 범위","type":"area","rows":3,"max":150,"required":true,"block":"box","help":"무엇을 원문과 대조했고 무엇은 확인하지 못했는가"}
+    ]},
+    {"id":"p4","kicker":"03 · 영향과 생각","title":"이 활용의 영향과 달라진 판단","fields":[
+     {"key":"impact","label":"이 활용의 영향과 책임","type":"area","rows":6,"max":300,"required":true,"block":"para","help":"이 변화가 본인 · 소속 조직 · 정책 대상자(제3자)에게 주는 영향과 틀렸을 때의 책임 귀속"},
+     {"key":"changed","label":"이 경험으로 달라진 판단","type":"area","rows":5,"max":260,"required":true,"self":true,"block":"para","help":"직접 수행에서 설계 · 위임 · 검증으로 옮겨 가며 일의 병목과 내 역할에 대해 달라진 생각"},
+     {"key":"aiuse","label":"AI 사용 고지","type":"area","rows":3,"max":200,"required":true,"block":"table","cols":["사용한 도구","사용한 단계","사람이 직접 확인한 것"],"help":"한 줄에 한 행. 칸은 | 로 구분. 예: Claude Code | 초안 정리 | 수치 전부를 원문과 대조"},
+     {"key":"sources","label":"출처","type":"area","rows":3,"max":120,"block":"src","help":"한 줄에 한 건"}
+    ]}
+   ]},
+  "team":{
+   "label":"팀 편","desc":"업무 절차를 에이전트 워크플로우로 옮긴 팀 실험. 조별 한 편, 6쪽(최종 보고서 겸용)","imagePage":"t5",
+   "pages":[
+    {"id":"t1","cover":true,"kicker":"2부 · 팀 워크플로우 실험","fields":[
+     {"key":"domain","label":"현장 분야","type":"select","max":24,"required":true,"help":"프로젝트가 속한 연구 · 현업 분야 (표지와 차례에 배지로 표시)","options":[
+      {"value":"정책연구","label":"정책연구"},
+      {"value":"공공 · 행정","label":"공공 · 행정"},
+      {"value":"기업 · 산업 실무","label":"기업 · 산업 실무"},
+      {"value":"과학기술 · R&D","label":"과학기술 · R&D"},
+      {"value":"학술 · 학위 연구","label":"학술 · 학위 연구"},
+      {"value":"교육 · 기타 현장","label":"교육 · 기타 현장"}
+     ]},
+     {"key":"title","label":"프로젝트 제목","type":"text","max":34,"required":true,"help":"어떤 업무 절차를 어떻게 바꿨는지 드러나는 제목"},
+     {"key":"subtitle","label":"부제","type":"text","max":50,"help":"제목을 보충하는 한 줄"},
+     {"key":"author","label":"조원","type":"text","max":30,"required":true,"help":"성명을 쉼표로 구분"},
+     {"key":"affiliation","label":"조 이름","type":"text","max":36,"help":"없으면 비워 둠"},
+     {"key":"bio","label":"조 한 줄 소개","type":"text","max":65,"help":"두 조원의 현장 배경이나 이번 협업의 초점을 한 줄로 (익명 선택 시 숨김)"},
+     {"key":"delegated","label":"에이전트에 맡긴 것","type":"text","max":48,"required":true,"help":"워크플로우가 수행하는 단계 한 줄"},
+     {"key":"kept","label":"사람이 직접 한 것","type":"text","max":48,"required":true,"help":"승인 게이트 · 대조 검증 · 최종 결정 등 사람의 역할 한 줄"},
+     {"key":"task","label":"대상 업무","type":"text","max":28,"required":true,"help":"예: 회의록 후속 조치 정리"},
+     {"key":"tools","label":"사용한 도구","type":"text","max":28,"required":true,"help":"예: Claude Code, GitHub"},
+     {"key":"period","label":"수행 기간","type":"text","max":24,"help":"예: 2026년 11월~12월"}
+    ]},
+    {"id":"t2","kicker":"01 · 문제","title":"어떤 문제에서 시작했나","fields":[
+     {"key":"problem","label":"문제","type":"area","rows":9,"max":520,"required":true,"self":true,"block":"para","help":"현장의 구체적인 병목과 그 일이 지금 어떻게 처리되는가"},
+     {"key":"users","label":"누가 이 문제를 겪는가","type":"area","rows":3,"max":160,"required":true,"block":"box","help":"영향을 받는 실무자 · 연구자 · 이해관계자와 상황"},
+     {"key":"baseline","label":"기준선","type":"area","rows":3,"max":160,"required":true,"block":"box","help":"이전 방식에서는 얼마나 걸렸고 어디에서 누락 · 오류가 생겼는가"}
+    ]},
+    {"id":"t3","kicker":"02 · 접근","title":"에이전트 작업 흐름을 어떻게 짰나","fields":[
+     {"key":"approach","label":"접근","type":"area","rows":7,"max":400,"required":true,"block":"para","help":"왜 이 구조로 역할을 나누었는가, 사람의 승인 · 검증 게이트는 어디에 두었는가"},
+     {"key":"flow","label":"작업 흐름","type":"area","rows":5,"max":260,"required":true,"block":"steps","help":"한 줄에 한 단계, 여섯 줄 안"},
+     {"key":"roles","label":"조원 역할","type":"area","rows":3,"max":220,"required":true,"block":"table","cols":["조원","맡은 일","직접 확인한 것"],"help":"한 줄에 한 사람. 칸은 | 로 구분"}
+    ]},
+    {"id":"t4","kicker":"03 · 제작","title":"만들고 고친 과정","fields":[
+     {"key":"build","label":"제작 과정","type":"area","rows":7,"max":400,"required":true,"block":"para","help":"첫 판의 실패에서 둘째 · 셋째 판으로 규칙과 구조를 어떻게 고쳤는가"},
+     {"key":"prompt","label":"핵심 요청문","type":"area","rows":6,"max":300,"required":true,"block":"code","help":"실제로 쓴 요청문이나 규칙 한 건을 그대로. 내부 정보는 지우고 싣기"},
+     {"key":"safeguards","label":"안전장치","type":"area","rows":4,"max":220,"required":true,"block":"list","help":"한 줄에 한 가지. 예: 외부 발송 전 사람 승인"}
+    ]},
+    {"id":"t5","kicker":"04 · 결과와 한계","title":"무엇이 달라졌고 어디서 틀렸나","fields":[
+     {"key":"results","label":"확인된 결과","type":"area","rows":7,"max":360,"required":true,"block":"para","help":"실제로 실행해 확인한 변화만. 기대와 구분"},
+     {"key":"before","label":"이전 (직접 수행)","type":"area","rows":2,"max":80,"required":true,"block":"cmp","help":"이전 방식 한 줄"},
+     {"key":"after","label":"맡긴 뒤 (위임 · 검증)","type":"area","rows":2,"max":80,"required":true,"block":"cmp","help":"맡긴 뒤 달라진 방식 한 줄"},
+     {"key":"failure","label":"실패한 것과 잡아낸 방법","type":"area","rows":5,"max":280,"required":true,"block":"para","help":"에이전트가 실제로 틀린 곳과 조원이 잡아낸 경위"},
+     {"key":"verified","label":"직접 검증한 범위","type":"area","rows":3,"max":160,"required":true,"block":"box","help":"무엇을 대조해 확인했고 무엇은 아직 확인하지 못했는가"}
+    ]},
+    {"id":"t6","kicker":"05 · 영향과 다음","title":"이 활용의 영향과 다음 단계","fields":[
+     {"key":"impact","label":"이 활용의 영향과 책임","type":"area","rows":6,"max":300,"required":true,"block":"para","help":"실무자 · 조직 · 외부 이해관계자에게 미치는 영향과 오류 발생 시 책임 귀속"},
+     {"key":"stakeholder","label":"다각도 영향 점검 · 동료 질의","type":"area","rows":3,"max":180,"block":"box","help":"발표에서 동료(규제 · 시민 · 산업 · 연구자 시각)가 짚은 쟁점과 답, 또는 예상 반론과 보완책"},
+     {"key":"next","label":"다음 단계","type":"area","rows":3,"max":160,"required":true,"block":"para","help":"이어서 검증할 일과 남은 한계"},
+     {"key":"aiuse","label":"AI 사용 고지","type":"area","rows":3,"max":200,"required":true,"block":"table","cols":["사용한 도구","사용한 단계","사람이 직접 확인한 것"],"help":"한 줄에 한 행. 칸은 | 로 구분"},
+     {"key":"sources","label":"출처","type":"area","rows":2,"max":120,"block":"src","help":"한 줄에 한 건"}
+    ]}
+   ]}
+ }
+}/*SPEC-END*/;
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function lines(s){return String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);}
+function paras(s){return String(s||"").trim().split(/\n\s*\n/).map(p=>"<p>"+esc(p.trim()).replace(/\n/g,"<br>")+"</p>").join("");}
+function val(d,k){return (d.fields&&d.fields[k]!=null)?String(d.fields[k]).trim():"";}
+function secInfo(id){return (SPEC.sections||[]).find(s=>s.id===id)||null;}
+function allFields(kind){const out=[];SPEC.kinds[kind].pages.forEach(p=>p.fields.forEach(f=>out.push(Object.assign({page:p.id},f))));return out;}
+function blank(kind){const d={schema:SPEC.schema,kind:kind,fields:{},image:{dataUrl:"",caption:"",rights:false},checklist:SPEC.checklist.map(()=>false),consent:"",updatedAt:""};allFields(kind).forEach(f=>d.fields[f.key]="");return d;}
+function normalize(d){
+  const kind=(d&&SPEC.kinds[d.kind])?d.kind:"personal"; const out=blank(kind);
+  if(d&&d.fields)Object.keys(out.fields).forEach(k=>{if(d.fields[k]!=null)out.fields[k]=String(d.fields[k]);});
+  if(d&&d.image){out.image.dataUrl=String(d.image.dataUrl||"");out.image.caption=String(d.image.caption||"");out.image.rights=!!d.image.rights;}
+  if(d&&Array.isArray(d.checklist))out.checklist=out.checklist.map((_,i)=>!!d.checklist[i]);
+  if(d&&d.consent)out.consent=String(d.consent); if(d&&d.updatedAt)out.updatedAt=String(d.updatedAt);
+  return out;
+}
+function body(f,d,ph){
+  const v=val(d,f.key);
+  if(!v) return ph?'<p class="ph">'+esc(f.help||f.label)+'</p>':"";
+  return null;
+}
+function table(f,v){
+  const rows=lines(v).map(r=>r.split("|").map(c=>c.trim()));
+  const n=f.cols.length;
+  return "<table><thead><tr>"+f.cols.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr></thead><tbody>"+
+    rows.map(r=>"<tr>"+Array.from({length:n},(_,i)=>"<td>"+esc(i===n-1?r.slice(i).join(" | "):(r[i]||""))+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+}
+function renderField(f,d,ph){
+  const v=val(d,f.key); const empty=body(f,d,ph);
+  if(!v&&!ph) return "";
+  const inner=v?null:empty; const L=esc(f.label);
+  switch(f.block){
+    case "box": return '<aside class="box"><b>'+L+"</b>"+(inner||paras(v))+"</aside>";
+    case "code": return '<div class="req"><b>'+L+"</b><pre>"+(v?esc(v):'<span class="ph">'+esc(f.help)+"</span>")+"</pre></div>";
+    case "list": return '<section class="blk"><h3>'+L+"</h3>"+(inner||"<ul>"+lines(v).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>")+"</section>";
+    case "steps": return '<section class="blk"><h3>'+L+"</h3>"+(inner||"<ol>"+lines(v).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol>")+"</section>";
+    case "table": return '<section class="blk"><h3>'+L+"</h3>"+(inner||table(f,v))+"</section>";
+    case "src": return '<section class="blk src"><h3>'+L+"</h3>"+(inner||"<ul>"+lines(v).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>")+"</section>";
+    default: return '<section class="blk"><h3>'+L+"</h3>"+(inner||paras(v))+"</section>";
+  }
+}
+function renderCover(pg,d,o){
+  const g=k=>val(d,k), ph=o.placeholders, t=(k,fb)=>g(k)?esc(g(k)):(ph?'<span class="ph">'+esc(fb)+"</span>":"");
+  const kv=["task","tools","period"].map(k=>{const f=pg.fields.find(x=>x.key===k);return (g(k)||ph)?"<div><dt>"+esc(f.label)+"</dt><dd>"+t(k,f.help)+"</dd></div>":"";}).join("");
+  const anon=d.consent==="anon";
+  const sec=d.kind==="personal"?secInfo(g("section")):null;
+  const kickerText=sec?("1부 · "+sec.code+" "+sec.title):pg.kicker;
+  const dom=g("domain");
+  const badge=dom?'<span class="cv-badge">'+esc(dom)+'</span>':(ph?'<span class="cv-badge">현장 분야</span>':"");
+  const bio=(!anon&&g("bio"))?'<div class="cv-bio">'+esc(g("bio"))+"</div>":"";
+  return '<article class="book-page cover" data-role="cover">'+
+   '<div class="cv-top"><div class="cv-kicker-row"><div class="cv-kicker">'+esc(kickerText)+"</div>"+badge+'</div><div class="cv-title">'+t("title","제목")+'</div><div class="cv-sub">'+t("subtitle","부제")+"</div></div>"+
+   '<div class="cv-body page-body"><div class="cv-split"><div><b>에이전트에 맡긴 것</b><p>'+t("delegated","한 줄")+'</p></div><div><b>사람이 직접 한 것</b><p>'+t("kept","한 줄")+"</p></div></div>"+
+   (kv?'<dl class="kv">'+kv+"</dl>":"")+"</div>"+
+   '<div class="cv-foot"><div><div class="cv-author">'+(anon?"저자 이름을 밝히지 않음":t("author","저자"))+'</div><div class="cv-aff">'+(anon?"":t("affiliation",""))+"</div>"+bio+'</div><div class="cv-no"><span class="pg-no"></span></div></div>'+
+   "</article>";
+}
+function renderEntry(d,opt){
+  const o=Object.assign({placeholders:false,bookTitle:SPEC.book.title},opt||{});
+  const K=SPEC.kinds[d.kind]; const out=[];
+  K.pages.forEach(pg=>{
+    if(pg.cover){out.push(renderCover(pg,d,o));return;}
+    let h="",i=0; const F=pg.fields;
+    while(i<F.length){
+      if(F[i].block==="cmp"){
+        let cells="";
+        while(i<F.length&&F[i].block==="cmp"){const v=val(d,F[i].key);cells+="<div><b>"+esc(F[i].label)+"</b>"+(v?paras(v):(o.placeholders?'<p class="ph">'+esc(F[i].help)+"</p>":""))+"</div>";i++;}
+        h+='<div class="cmp">'+cells+"</div>";
+      } else {h+=renderField(F[i],d,o.placeholders);i++;}
+    }
+    if(K.imagePage===pg.id&&d.image&&d.image.dataUrl){
+      h+='<figure class="fig"><img src="'+esc(d.image.dataUrl)+'" alt="'+esc(d.image.caption)+'"><figcaption>'+esc(d.image.caption)+"</figcaption></figure>";
+    }
+    const dom=val(d,"domain");
+    const footLeft=K.label+(dom?" · "+dom:"")+(d.consent==="anon"?"":(val(d,"author")?" · "+val(d,"author"):""));
+    out.push('<article class="book-page" data-role="body">'+
+      '<div class="pg-head"><span>'+esc(o.bookTitle)+"</span><span>"+esc(val(d,"title"))+"</span></div>"+
+      '<div class="page-body"><div class="pg-kicker">'+esc(pg.kicker)+'</div><h2 class="pg-title">'+esc(pg.title)+"</h2>"+h+"</div>"+
+      '<div class="pg-foot"><span>'+esc(footLeft)+'</span><span class="pg-no"></span></div></article>');
+  });
+  return out;
+}
+const SECRET=[[/sk-[A-Za-z0-9_-]{16,}/,"API 키로 보이는 문자열"],[/\b\d{6}-?[1-4]\d{6}\b/,"주민등록번호로 보이는 숫자"],[/01[016789]-?\d{3,4}-?\d{4}/,"휴대전화 번호"],[/[\w.+-]+@[\w-]+\.[\w.]+/,"이메일 주소"],[/https?:\/\/(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|localhost|[\w.-]*\.(?:internal|local|corp)\b)/i,"내부 주소로 보이는 URL"]];
+function validate(d){
+  const iss=[]; const add=(level,text)=>iss.push({level,text});
+  allFields(d.kind).forEach(f=>{
+    const v=val(d,f.key);
+    if(f.required&&!v) add("error","'"+f.label+"' 칸이 비어 있습니다.");
+    if(f.type==="select"&&v&&f.options&&!f.options.some(o=>o.value===v)) add("error","'"+f.label+"' 칸의 선택값이 올바르지 않습니다.");
+    if(f.type!=="select"&&v.length>f.max) add("error","'"+f.label+"' 칸이 "+v.length+"자입니다. "+f.max+"자 안으로 줄입니다.");
+    if(v.indexOf("[확인 필요]")>=0) add("warning","'"+f.label+"' 칸에 [확인 필요]가 남아 있습니다.");
+    SECRET.forEach(s=>{if(s[0].test(v)) add("warning","'"+f.label+"' 칸에 "+s[1]+"이(가) 있습니다. 공개해도 되는지 확인합니다.");});
+    if(f.block==="table"&&v){lines(v).forEach((r,i)=>{if(r.split("|").length<f.cols.length) add("error","'"+f.label+"' "+(i+1)+"번째 줄의 칸이 모자랍니다. "+f.cols.join(" | ")+" 순서로 | 로 구분합니다.");});}
+    if(f.block==="steps"&&lines(v).length>6) add("error","'"+f.label+"'은 여섯 줄 안으로 씁니다.");
+  });
+  d.checklist.forEach((c,i)=>{if(!c) add("error","공개 전 점검: '"+SPEC.checklist[i]+"'에 표시하지 않았습니다.");});
+  if(d.image&&d.image.dataUrl){ if(!d.image.caption) add("error","이미지 설명이 비어 있습니다."); if(!d.image.rights) add("error","이미지 사용 권리 확인에 표시하지 않았습니다."); }
+  if(!d.consent) add("error","책 수록 동의 여부를 고르지 않았습니다.");
+  return iss;
+}
+function flagOverflow(root){
+  let n=0; root.querySelectorAll(".book-page").forEach(p=>{const b=p.querySelector(".page-body"); const over=b&&b.scrollHeight>b.clientHeight+2; p.classList.toggle("overflow-flag",!!over); if(over)n++;}); return n;
+}
+function number(root,start){let n=start||1; root.querySelectorAll(".book-page").forEach(p=>{p.dataset.page=n; const s=p.querySelector(".pg-no"); if(s)s.textContent=n; n++;}); return n;}
+return {SPEC,esc,lines,val,secInfo,allFields,blank,normalize,renderEntry,validate,flagOverflow,number};
+})();
+/*BOOK-CORE-END*/
+</script>
+
+<script id="app-js">
+(function(){
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const KEY="hy-ebook-draft-v1";
+let state=EBOOK.blank("personal");
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800);}
+function save(){state.updatedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));$("#saveState").textContent="이 기기에 자동 저장됨";}catch(e){try{const c=JSON.parse(JSON.stringify(state));c.image.dataUrl="";localStorage.setItem(KEY,JSON.stringify(c));$("#saveState").textContent="자동 저장됨(이미지는 제외)";}catch(e2){$("#saveState").textContent="자동 저장을 쓸 수 없음. JSON으로 저장해 두십시오";}}}
+function load(){try{const s=localStorage.getItem(KEY);if(s)state=EBOOK.normalize(JSON.parse(s));}catch(e){}}
+
+function buildKind(){
+  $("#kindsel").innerHTML=Object.keys(EBOOK.SPEC.kinds).map(k=>{const K=EBOOK.SPEC.kinds[k];return '<label><input type="radio" name="kind" value="'+k+'"'+(state.kind===k?" checked":"")+"><b>"+K.label+"</b><br><small>"+K.desc+"</small></label>";}).join("");
+  $$('input[name=kind]').forEach(r=>r.addEventListener("change",()=>{const old=state;state=EBOOK.normalize({kind:r.value,fields:old.fields,image:old.image,checklist:old.checklist,consent:old.consent});buildAll();save();toast(EBOOK.SPEC.kinds[r.value].label+" 양식으로 바꿨습니다.");}));
+}
+function buildFields(){
+  const K=EBOOK.SPEC.kinds[state.kind]; let h="";
+  K.pages.forEach((pg,i)=>{
+    h+="<h3>"+(i+1)+"쪽 · "+(pg.cover?"표지":EBOOK.esc(pg.title))+"</h3>";
+    pg.fields.forEach(f=>{
+      const tag=(f.self?'<span class="tag">본인 작성</span>':"")+(f.required?"":'<span class="opt">선택</span>');
+      let ctl="";
+      if(f.type==="select"){
+        ctl='<select data-k="'+f.key+'"><option value="">고르지 않음</option>'+(f.options||[]).map(o=>'<option value="'+EBOOK.esc(o.value)+'">'+EBOOK.esc(o.label)+"</option>").join("")+"</select>";
+      } else if(f.type==="text"){
+        ctl='<input type="text" data-k="'+f.key+'">';
+      } else {
+        ctl='<textarea data-k="'+f.key+'" rows="'+(f.rows||4)+'"></textarea>';
+      }
+      const cnt=f.type==="select"?"":'<div class="cnt" data-c="'+f.key+'"></div>';
+      h+='<label class="f">'+EBOOK.esc(f.label)+tag+"<small>"+EBOOK.esc(f.help||"")+"</small>"+ctl+"</label>"+cnt;
+    });
+  });
+  $("#fields").innerHTML=h;
+  $$("#fields [data-k]").forEach(el=>{
+    el.value=state.fields[el.dataset.k]||"";
+    const onChg=()=>{state.fields[el.dataset.k]=el.value;count(el.dataset.k);render();save();};
+    el.addEventListener("input",onChg);
+    if(el.tagName==="SELECT") el.addEventListener("change",onChg);
+  });
+  EBOOK.allFields(state.kind).forEach(f=>count(f.key));
+}
+function count(k){const f=EBOOK.allFields(state.kind).find(x=>x.key===k);if(!f||f.type==="select")return;const n=(state.fields[k]||"").trim().length;const e=document.querySelector('[data-c="'+k+'"]');if(e){e.textContent=n+" / "+f.max+"자";e.classList.toggle("over",n>f.max);}}
+function buildReview(){
+  $("#checklist").innerHTML=EBOOK.SPEC.checklist.map((c,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(state.checklist[i]?" checked":"")+"> "+EBOOK.esc(c)+"</label>").join("");
+  $$("#checklist input").forEach(c=>c.addEventListener("change",()=>{state.checklist[+c.dataset.i]=c.checked;save();}));
+  $("#consent").value=state.consent; $("#imgCaption").value=state.image.caption; $("#imgRights").checked=state.image.rights;
+}
+function render(){
+  const pages=$("#pages"); pages.innerHTML=EBOOK.renderEntry(state,{placeholders:true}).join("");
+  EBOOK.number(pages,1); EBOOK.flagOverflow(pages); $("#nPages").textContent=pages.children.length;
+}
+function prompt(){
+  const K=EBOOK.SPEC.kinds[state.kind]; const sk={schema:EBOOK.SPEC.schema,kind:state.kind,fields:{}};
+  let guide="";
+  EBOOK.allFields(state.kind).forEach(f=>{
+    sk.fields[f.key]="";
+    const lim=f.type==="select"?("허용값: "+f.options.map(o=>o.value).join(", ")):(f.max+"자 이내");
+    guide+="- "+f.key+" ("+f.label+", "+lim+(f.required?", 필수":", 선택")+(f.self?", 본인 작성 칸":"")+"): "+(f.help||"")+"\n";
+  });
+  return ["당신은 공동 저자 단행본 『"+EBOOK.SPEC.book.title+": "+EBOOK.SPEC.book.subtitle+"』의 전문 에디터입니다.",
+  "이 책의 중심 주제는 'AI 에이전트가 정책연구와 다양한 현장 실무를 직접 수행에서 설계 · 위임 · 검증으로 어떻게 바꾸고 있으며, 그로 인해 어떤 새로운 문제 · 영향 · 책임이 생기는가'입니다.",
+  "아래 [초안]을 읽고 "+K.label+"("+K.pages.length+"쪽) 원고를 JSON 한 개로 다듬어 정리합니다.","",
+  "편집 규칙",
+  "1. 사실 충실성: 초안에 있는 내용만 씁니다. 초안에 없는 수치 · 성과 · 기관명 · 인용을 절대 지어내지 않습니다.",
+  "2. 확인 표시: 초안만으로 확인할 수 없는 수치나 사실에는 문장 끝에 [확인 필요]를 붙입니다. 내용이 비어 있는 필수 칸은 \"[확인 필요] 무엇이 필요한지\"로 채웁니다.",
+  "3. 본인 작성 칸 보존: '본인 작성 칸'은 저자의 고유한 말투와 문장을 그대로 두고 맞춤법과 띄어쓰기만 고칩니다. 글자 수를 넘으면 임의로 줄이지 말고 답변 끝에 어느 칸이 몇 자 넘는지만 알립니다.",
+  "4. 생생함과 구체성 유지: 나머지 칸을 다듬을 때 '효율성이 향상되었다' 같은 추상적 상투어로 뭉뚱그리지 마십시오. 초안에 담긴 현장의 구체적 상황, 에이전트가 실제로 틀렸던 오답(날짜 · 수치 · 환각 · 맥락 오독)과 그것을 잡아낸 경위를 생생하게 살려 글자 수 안에 넣습니다.",
+  "5. 제목 다듬기: 제목(title)은 '~자동화 사례', '~구축' 같은 건조한 보고서 명사형을 피하고, 어떤 업무가 어떻게 달라졌는지 구체적 장면이 보이는 제목으로 다듬습니다.",
+  "6. 변화와 영향 부각: 단순 도구 사용 후기가 아니라, 일이 '직접 수행'에서 '설계 · 위임 · 검증'으로 옮겨 가며 병목이 어디로 이동했는지, 조직과 제3자에게 어떤 영향과 책임 문제가 생기는지가 또렷이 드러나게 정돈합니다. 시간이 줄지 않았거나 검증 부담 때문에 일부 위임을 거둬들인 결과도 중요한 실증 결과로 그대로 서술합니다.",
+  "7. 문체: 평서문('~다')으로 쓰고, 과장 · 홍보 표현, 긴 대시(—), '첫째 · 둘째'식 기계적 나열을 쓰지 않습니다.",
+  "8. 형식 준수: 선택 칸(section, domain)은 반드시 허용값 가운데 하나만 고릅니다. 표 칸(aiuse, roles)은 한 줄에 한 행, 칸은 | 로 구분합니다. 목록 칸(flow, safeguards, sources)은 한 줄에 한 항목입니다.",
+  "9. 요청문 보존: 요청문 칸(prompt)은 초안에 있는 실제 요청문을 그대로 옮기되 내부 URL · 키 · 실명은 [삭제]로 바꿉니다.",
+  "10. 출력: JSON의 키 이름과 구조를 바꾸지 않습니다. 설명 없이 JSON 코드 블록 하나만 먼저 출력하고, 그 아래에 [확인 필요]를 붙인 곳이나 상한을 넘긴 본인 작성 칸 목록만 덧붙입니다.","",
+  "칸 안내",guide,
+  "출력 형식",JSON.stringify(sk,null,1),"",
+  "[초안]","(여기에 Markdown 초안을 붙여 넣거나, 초안 파일 경로를 적습니다)"].join("\n");
+}
+function download(text,name,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function baseName(){const s=x=>String(x||"").replace(/[\\/:*?"<>|\s]+/g,"_").slice(0,30);return "전자책_"+EBOOK.SPEC.kinds[state.kind].label.replace(" ","")+"_"+(s(state.fields.author)||"저자")+"_"+(s(state.fields.title)||"제목");}
+function applyJson(text){
+  let t=String(text).trim(); const m=t.match(/```(?:json)?\s*([\s\S]*?)```/); if(m)t=m[1].trim();
+  const a=t.indexOf("{"), b=t.lastIndexOf("}"); if(a<0||b<0) throw new Error("JSON을 찾지 못했습니다.");
+  const d=JSON.parse(t.slice(a,b+1)); if(!d.fields) throw new Error("fields 항목이 없습니다.");
+  if(d.schema&&d.schema!==EBOOK.SPEC.schema) throw new Error("양식 판이 다릅니다("+d.schema+").");
+  const keep={checklist:state.checklist,consent:state.consent,image:state.image};
+  state=EBOOK.normalize(Object.assign({},keep,d,{image:(d.image&&d.image.dataUrl)?d.image:keep.image,checklist:Array.isArray(d.checklist)?d.checklist:keep.checklist,consent:d.consent||keep.consent}));
+  buildAll(); save();
+}
+function validate(){
+  render(); const iss=EBOOK.validate(state);
+  $$("#pages .overflow-flag").forEach(p=>iss.push({level:"error",text:p.dataset.page+"쪽의 내용이 지면을 넘었습니다. 그 쪽의 글을 줄입니다."}));
+  const e=iss.filter(i=>i.level==="error").length, w=iss.length-e;
+  $("#nErr").textContent=e; $("#nWarn").textContent=w;
+  $("#issues").innerHTML=iss.length?iss.map(i=>'<li class="'+i.level+'">['+(i.level==="error"?"오류":"경고")+"] "+EBOOK.esc(i.text)+"</li>").join(""):"<li>오류와 경고가 없습니다. 완성본을 내보낼 수 있습니다.</li>";
+  return {e,w};
+}
+function exportHtml(){
+  const r=validate(); if(r.e){go("review");toast("오류 "+r.e+"건을 먼저 없앱니다.");return;}
+  const holder=document.createElement("div"); holder.innerHTML=EBOOK.renderEntry(state,{placeholders:false}).join(""); EBOOK.number(holder,1);
+  const data=JSON.stringify(state).replace(/</g,"\\u003c");
+  const html='<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><title>'+EBOOK.esc(state.fields.title)+"</title>\n<style>"+$("#book-css").textContent+"\nbody{margin:0;background:#eef0f4}.book-page{margin:10mm auto;box-shadow:0 1px 6px rgba(0,0,0,.18)}@media print{body{background:#fff}.book-page{margin:0;box-shadow:none}}</style></head>\n<body>\n"+holder.innerHTML+'\n<script type="application/json" id="ebook-data">'+data+"<\/script>\n</body></html>";
+  download(html,baseName()+".html","text/html;charset=utf-8"); toast("완성본을 내보냈습니다. 다시 열어 확인한 뒤 제출합니다.");
+}
+function exportJson(){download(JSON.stringify(state,null,1),baseName()+".json","application/json");}
+function go(sec){$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.sec===sec));$$(".sec").forEach(s=>s.classList.toggle("on",s.id==="sec-"+sec));if(sec==="agent")$("#promptBox").value=prompt();window.scrollTo(0,0);}
+function buildAll(){buildKind();buildFields();buildReview();render();$("#promptBox").value=prompt();}
+async function copy(t){try{await navigator.clipboard.writeText(t);}catch(e){const a=$("#promptBox");a.value=t;a.select();document.execCommand("copy");}toast("요청문을 복사했습니다.");}
+function setImage(file){
+  const rd=new FileReader(); rd.onload=()=>{const img=new Image(); img.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);state.image.dataUrl=c.toDataURL("image/jpeg",.86);render();save();toast("이미지를 넣었습니다.");}; img.src=rd.result;}; rd.readAsDataURL(file);
+}
+const SAMPLE={personal:{section:"explore",domain:"정책연구",title:"월요일마다 누리집 여섯 곳을 뒤지던 두 시간을 맡기다",subtitle:"가상 사례로 채운 예시입니다. 본인의 내용으로 바꿉니다",author:"홍길동",affiliation:"가상연구원 정책분석실",bio:"해외 과학기술 · 규제 동향을 추적하며 주간 정책 브리프를 만드는 연구원",delegated:"기관 누리집 여섯 곳의 새 문서 수집과 요약 초안",kept:"수록할 문서 선정과 수치 · 날짜의 원문 대조",task:"국외 정책 동향 주간 정리",tools:"Claude Code, 스킬 한 개",period:"2026년 10월~11월",problem:"매주 월요일 오전에 국외 기관 여섯 곳의 누리집을 열어 지난주에 올라온 문서를 찾고, 제목과 요지를 한 쪽으로 정리해 부서에 돌린다. 문서를 찾는 데 시간이 가장 많이 들고, 바쁜 주에는 두세 곳을 건너뛰게 된다. 건너뛴 주에 중요한 문서가 나오면 한참 뒤에야 알게 된다.",baseline:"한 번에 두 시간쯤 걸렸고, 여섯 곳을 모두 확인한 주는 지난 석 달 동안 절반 정도였다.",approach:"수집과 요약 초안은 에이전트에 맡기고, 무엇을 실을지는 내가 정한다. 에이전트는 기관별 새 문서 목록과 세 줄 요약을 표로 만들고 원문 주소를 붙인다. 나는 표에서 실을 문서를 고른 뒤 수치와 날짜를 원문에서 다시 확인한다.",prompt:"아래 여섯 기관의 누리집에서 지난 7일 동안 새로 올라온 정책 문서를 찾아 표로 정리해 줘. 열은 기관, 제목, 게시일, 세 줄 요약, 원문 주소. 원문을 열지 못한 문서는 요약하지 말고 '열지 못함'이라고 적어 줘.",results:"네 주 동안 매주 실행했다. 여섯 곳을 모두 확인한 주가 네 주 가운데 네 주였다. 내가 쓰는 시간은 표를 읽고 원문을 대조하는 사십 분 안팎으로 줄었다. 에이전트가 찾은 문서 가운데 내가 놓쳤을 문서가 주마다 한두 건 있었다.",before:"두 시간, 여섯 곳 가운데 서너 곳 직접 확인",after:"사십 분, 여섯 곳 수집 위임 후 원문 대조",failure:"둘째 주에 유럽 한 기관의 게시일을 한 달 앞선 날짜로 적었다. 원문 주소를 열어 대조하다가 알았다. 그 기관은 날짜를 '일.월.연' 순서로 적는데 에이전트가 '월.일.연'으로 읽었다. 요청문에 기관별 날짜 표기를 적어 준 뒤에는 같은 오류가 없었다.",verified:"실은 문서의 수치와 날짜는 모두 원문과 대조했다. 싣지 않은 문서의 요약은 확인하지 않았다.",impact:"이 정리는 부서의 주간 회의 자료로 쓰인다. 요약이 틀리면 부서의 판단이 틀린 정보 위에 선다. 그래서 요약문에는 내 이름을 적고, 원문을 확인하지 않은 문서는 싣지 않는다. 에이전트가 찾지 못한 문서가 있을 수 있다는 점은 자료 머리에 적어 둔다.",changed:"처음에는 요약을 맡기는 일이라고 생각했다. 해 보니 시간이 줄어든 곳은 찾는 일이었고, 요약은 여전히 내가 다시 읽어야 했다. 맡길 일을 고를 때 '오래 걸리는 일'과 '틀리면 안 되는 일'을 따로 보게 되었다.",aiuse:"Claude Code | 문서 수집과 요약 초안 | 실은 문서의 수치와 날짜 전부\nClaude Code | 이 원고의 문장 다듬기 | 뜻이 바뀐 곳이 없는지 전문",sources:"가상 사례이며 실제 기관 · 인물과 관계가 없음"},
+team:{domain:"공공 · 행정",title:"회의록 속 결정사항만 골라 담당자에게 알리기까지",subtitle:"가상 사례로 채운 예시입니다. 조의 내용으로 바꿉니다",author:"홍길동, 김영희",affiliation:"3조",bio:"정책 연구실과 공공기관 행정팀에서 매주 회의 기록과 후속 조치를 챙기는 두 실무자",delegated:"회의록에서 할 일 · 담당 · 기한 추출과 알림 초안",kept:"추출 결과 원문 대조와 알림 발송 최종 승인",task:"회의록 후속 조치 정리",tools:"Claude Code, GitHub",period:"2026년 11월~12월",problem:"우리 부서는 주간 회의를 녹음해 회의록으로 남긴다. 회의록은 쌓이지만 누가 언제까지 무엇을 하기로 했는지는 다시 읽어야 알 수 있다. 회의 직후에 할 일을 따로 정리하는 사람이 정해져 있지 않아, 다음 회의에서 지난주에 정한 일이 진행되지 않은 것을 알게 되는 경우가 잦다.\n\n할 일을 정리하는 데 걸리는 시간보다, 정리할 사람이 없다는 점이 문제였다.",users:"주간 회의에 참석하는 연구원 여덟 명과 회의를 주관하는 실장. 회의록은 매주 한 건, 한 건에 A4 네 쪽 안팎이다.",baseline:"지난 여덟 주의 회의록에서 할 일을 손으로 세어 보니 서른한 건이었고, 그 가운데 기한 안에 끝난 것은 열네 건이었다.",approach:"에이전트가 회의록에서 할 일을 뽑고 사람이 확인한 뒤에만 알림이 나가게 했다. 발송을 사람 승인 뒤에 둔 까닭은, 회의에서 한 말이 모두 결정은 아니어서 잘못 뽑힌 할 일이 담당자에게 그대로 가면 혼란이 커지기 때문이다. 뽑은 근거로 회의록의 해당 문장을 함께 보이게 했다.",flow:"회의록 파일을 저장소 폴더에 넣음\n에이전트가 할 일 · 담당 · 기한 · 근거 문장을 표로 만듦\n조원 한 사람이 표를 회의록과 대조함\n고친 표를 이슈로 등록함\n담당자별 알림 초안을 만듦\n사람이 승인하면 발송함",roles:"홍길동 | 추출 규칙과 요청문 | 추출 결과 여덟 주 분량 전부\n김영희 | 저장소와 알림 초안 | 알림 문구와 받는 사람",build:"첫 판은 회의록 전체를 주고 할 일을 뽑게 했다. 의견으로 한 말까지 할 일로 뽑혀 건수가 실제의 두 배가 되었다. 둘째 판에서는 '하기로 했다 · 맡는다 · 까지'처럼 결정을 나타내는 표현이 있는 문장만 뽑고, 근거 문장을 함께 적게 했다. 셋째 판에서 기한이 없는 할 일은 '기한 없음'으로 적게 했다.",prompt:"첨부한 회의록에서 누가 무엇을 하기로 결정한 문장만 찾아 표로 정리해 줘. 열은 할 일, 담당, 기한, 근거 문장. 의견이나 제안은 넣지 마. 담당이나 기한이 회의록에 없으면 '없음'이라고 적고 추측하지 마.",safeguards:"알림은 사람이 승인한 뒤에만 발송\n근거 문장이 없는 할 일은 표에서 제외\n회의록 원문은 저장소 밖으로 내보내지 않음",results:"여덟 주 분량의 지난 회의록으로 시험했다. 손으로 센 할 일 서른한 건 가운데 스물여덟 건을 뽑았고, 할 일이 아닌 것을 네 건 뽑았다. 새 회의 두 번에 실제로 적용했고, 회의 뒤 삼십 분 안에 담당자 알림이 나갔다.",before:"정리하는 사람 없음, 다음 회의에서 뒤늦게 확인",after:"회의 뒤 삼십 분 안에 근거 문장 포함 알림 발송",failure:"담당자가 '제가 볼게요'처럼 이름 없이 말한 경우 담당을 틀리게 적었다. 조원이 표를 회의록과 대조하다가 세 건을 찾았다. 화자 표시가 없는 회의록에서는 고칠 방법을 찾지 못해, 담당을 '없음'으로 두고 사람이 채우게 했다.",verified:"지난 여덟 주 분량은 추출 결과 전부를 회의록과 대조했다. 기한을 지키는 비율이 달라졌는지는 적용 기간이 두 주여서 확인하지 못했다.",impact:"알림을 받는 사람에게는 할 일이 문서로 남는다. 잘못 뽑힌 할 일이 그대로 가면 맡지 않은 일을 맡은 것으로 기록될 수 있다. 그래서 발송 전에 사람이 확인하고, 알림에는 근거 문장과 확인한 사람의 이름을 적는다. 회의 발언이 추적된다는 부담이 생길 수 있어 적용 전 동의를 받았다.",stakeholder:"동료 질의(시민 · 노동 시각): 회의 중 가볍게 던진 아이디어까지 추적되면 자유로운 발언이 위축되지 않는가? → 결정 표현이 명시된 문장만 추출하고 원문 녹취는 요약 직후 폐기하는 규칙을 추가함.",next:"화자 표시가 있는 회의록으로 담당 추출을 다시 시험한다. 두 달 뒤 기한 안에 끝난 할 일의 비율을 기준선과 견준다.",aiuse:"Claude Code | 할 일 추출과 알림 초안 | 추출 결과 전부를 회의록과 대조\nClaude Code | 이 원고의 문장 다듬기 | 수치와 뜻이 바뀐 곳이 없는지 전문",sources:"가상 사례이며 실제 기관 · 인물과 관계가 없음"}};
+
+function wire(){
+  $$("nav.tabs button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.sec)));
+  $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+  ["#btnCopyTop","#btnCopy"].forEach(i=>$(i).addEventListener("click",()=>copy(prompt())));
+  $("#btnPromptSave").addEventListener("click",()=>download(prompt(),"전자책_에이전트_요청문_"+state.kind+".txt","text/plain;charset=utf-8"));
+  ["#btnImportTop","#btnImport"].forEach(i=>$(i).addEventListener("click",()=>$("#jsonFile").click()));
+  $("#jsonFile").addEventListener("change",()=>{const f=$("#jsonFile").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{applyJson(rd.result);go("draft");toast("원고를 불러왔습니다.");}catch(e){alert("불러오지 못했습니다: "+e.message);}};rd.readAsText(f);$("#jsonFile").value="";});
+  $("#btnPaste").addEventListener("click",()=>{try{applyJson($("#pasteBox").value);$("#pasteBox").value="";go("draft");toast("원고를 불러왔습니다.");}catch(e){alert("적용하지 못했습니다: "+e.message);}});
+  ["#btnExportJson","#btnExportJson2"].forEach(i=>$(i).addEventListener("click",exportJson));
+  ["#btnValidateTop","#btnValidate"].forEach(i=>$(i).addEventListener("click",()=>{go("review");validate();}));
+  ["#btnExportTop","#btnExport"].forEach(i=>$(i).addEventListener("click",exportHtml));
+  $("#btnPrint").addEventListener("click",()=>{$("#pages").innerHTML=EBOOK.renderEntry(state,{placeholders:false}).join("");EBOOK.number($("#pages"),1);window.print();render();});
+  $("#btnReset").addEventListener("click",()=>{if(confirm("입력한 원고를 모두 지웁니다. 계속할까요?")){state=EBOOK.blank(state.kind);buildAll();save();}});
+  $("#btnSample").addEventListener("click",()=>{if(Object.values(state.fields).some(v=>v.trim())&&!confirm("지금 입력한 원고가 예시로 바뀝니다. 계속할까요?"))return;state=EBOOK.normalize({kind:state.kind,fields:SAMPLE[state.kind]});buildAll();save();go("draft");toast("가상 사례 예시를 채웠습니다.");});
+  $("#consent").addEventListener("change",()=>{state.consent=$("#consent").value;render();save();});
+  $("#btnImg").addEventListener("click",()=>$("#imgFile").click());
+  $("#imgFile").addEventListener("change",()=>{const f=$("#imgFile").files[0];if(f)setImage(f);$("#imgFile").value="";});
+  $("#btnImgDel").addEventListener("click",()=>{state.image={dataUrl:"",caption:"",rights:false};buildReview();render();save();});
+  $("#imgCaption").addEventListener("input",()=>{state.image.caption=$("#imgCaption").value;render();save();});
+  $("#imgRights").addEventListener("change",()=>{state.image.rights=$("#imgRights").checked;save();});
+  window.addEventListener("resize",()=>EBOOK.flagOverflow($("#pages")));
+}
+window.__ebook={get state(){return state;},set(d){state=EBOOK.normalize(d);buildAll();},validate,SAMPLE};
+load(); buildAll(); wire(); $("#saveState").textContent="이 기기에 자동 저장 준비됨";
+})();
+</script>
+</body>
+</html>
