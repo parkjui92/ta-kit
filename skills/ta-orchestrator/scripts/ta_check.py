@@ -211,7 +211,8 @@ STATES = ('후보', '선정', '보관', '출처 추적 불가')
 def g3(root, r):
     d = root / '03_signals'
     cards = sorted(d.glob('*.md')) if d.exists() else []
-    if not cards:
+    reports = sorted(root.glob('03_watch_*.md'))
+    if not cards and not any(not empty(kv_lines(read(f)).get('신호 없음 사유')) for f in reports):
         r.add('필수', 'G3', '03_signals/', '신호 카드가 없음')
     selected = 0
     for c in cards:
@@ -227,10 +228,10 @@ def g3(root, r):
             r.add('필수', 'G3', c.name, "출처가 추적 가능한 주소·파일이 아님 — 상태를 '출처 추적 불가'로")
         if st == '선정':
             selected += 1
-        tags = set(re.findall(r'〔(에이전트|유사 기술|판별 보류)〕', read(c)))
+        tags = set(re.findall(r'〔(대상 기술|에이전트|유사 기술|판별 보류)〕', read(c)))
         if len(tags) != 1:
-            r.add('권고', 'G3', c.name, f"판별 표시가 하나가 아님({', '.join(sorted(tags)) or '없음'}) — 〔에이전트〕/〔유사 기술〕/〔판별 보류〕 중 하나, 이번 사건 기준")
-    reps = sorted(root.glob('03_watch_*.md'))
+            r.add('권고', 'G3', c.name, f"판별 표시가 하나가 아님({', '.join(sorted(tags)) or '없음'}) — 〔대상 기술〕/〔유사 기술〕/〔판별 보류〕 중 하나, 이번 사건 기준")
+    reps = reports
     if not reps:
         r.add('필수', 'G3', '03_watch_*.md', '주간 감시 보고가 없음')
     for rp in reps:
@@ -347,7 +348,7 @@ def g6(root, r):
     rep = root / '06_report.md'
     if rep.exists():
         rt = read(rep)
-        if not re.search(r'실제 검토', rt) or not re.search(r'모의 검토', rt):
+        if '실제 검토' not in rt or (list(root.glob('07_panel_*.md')) and '모의 검토' not in rt):
             r.add('필수', 'G6', '06_report.md 7장', '실제 검토와 모의 검토를 나눈 절이 없음')
     for pf in sorted(root.glob('07_panel_*.md')):
         if pf.name == '07_panel_personas.md':
@@ -374,7 +375,10 @@ def main():
     ap.add_argument('root', help='작업 폴더(보통 ta/)')
     ap.add_argument('--gate', default='all', help='G1~G6 또는 all')
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--final', action='store_true', help='전체 G1~G6과 실무 의견·근거 연결 확인')
     a = ap.parse_args()
+    if a.final and a.gate != 'all':
+        ap.error('--final은 특정 단계와 함께 사용할 수 없습니다')
     root = pathlib.Path(a.root)
     if not root.is_dir():
         print(f'작업 폴더가 없음: {root}', file=sys.stderr)
@@ -385,9 +389,14 @@ def main():
         if g not in GATES:
             print(f'모르는 게이트: {g}', file=sys.stderr)
             sys.exit(2)
-        if a.gate == 'all' and not present(root, g):
+        if not a.final and a.gate == 'all' and not present(root, g):
             continue
         GATES[g](root, r)
+    if a.final:
+        from final_review import validate
+        validate(root, r, read, table_with, sections, empty)
+    elif a.gate == 'all' and not any(present(root, g) for g in gates):
+        r.add('필수', '전체', '작업 폴더', '점검할 산출물이 없음')
     must = sum(1 for i in r.items if i['level'] == '필수')
     if a.json:
         print(json.dumps(r.items, ensure_ascii=False, indent=1))

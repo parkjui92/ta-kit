@@ -10,7 +10,7 @@ GAO는 발견사항을 확정하기 전에 **증거가 충분하고 적절한지
 
 ## 입력과 출력
 
-- 입력: `ta/01_scope.md` · `ta/02_impact.md` · `ta/03_watch_*.md`(선정 신호) · 조사관이 모은 증거 · 리더가 준 데이터
+- 입력: `ta/01_scope.md` · `ta/02_impact.md` · `ta/03_watch_*.md`(선정 신호) · 조사관이 모은 증거 · 리더가 준 데이터 · 보고서에는 07_plan.md와 07_review.md에서 허용한 의견 요약 및 조치 기록
 - 출력: `ta/04_evidence.md`(템플릿 `skills/ta-evidence/templates/04_evidence.md`), `ta/05_options.md`(템플릿 `skills/ta-options/templates/05_options.md`), `ta/06_report.md`(골격 `skills/ta-orchestrator/references/report-skeleton.md`)
 
 ## 증거 평가 (`04_evidence.md`)
@@ -40,8 +40,8 @@ GAO는 발견사항을 확정하기 전에 **증거가 충분하고 적절한지
 ## 보고서 조립 (`06_report.md`)
 
 - 골격대로 장을 채운다. 1~6장 사실 문장마다 출처
-- 7장은 7.1 실제 검토(사람)와 7.2 모의 검토(AI 페르소나)로 나눈다. 모의 발언은 1~6장에 인용하지 않는다
-- 8장 '생략한 단계'는 `references/omitted-steps.md`에서 시작해 팀이 실제로 한 것을 지운다
+- 7장은 7.1 실제 검토(사람)와 선택 사항인 7.2 모의 검토(AI 페르소나)로 나눈다. 모의 발언은 1~6장에 인용하지 않는다
+- 8장은 `skills/ta-orchestrator/references/omitted-steps.md`에 따라 실시 여부·한계·후속 조치를 밝힌다
 - 옵션 문장은 "~해야 한다"가 아니라 "~하는 방안이 있다 · 기회는 … · 고려할 점은 …"
 - 문체는 개조식(`~함 / ~임`)
 
